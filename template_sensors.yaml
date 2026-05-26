@@ -222,16 +222,9 @@
         {% set l = [[200 - (d - 10), 0] | max, 200] | min %}
         {{ (l / 200 * 100) | round(1) }}{% endif %}
 
-    # ── CBIF1 — Casa de Bombas IF-1 (level_max=200, offset=10, vol_max=40000) ─
-    - name: "Aguada CBIF1 Level"
-      unique_id: aguada_cbif1_level
-      unit_of_measurement: "cm"
-      state_class: measurement
-      icon: mdi:hydraulic-oil-level
-      state: >
-        {% set d = states('sensor.aguada_cbif1_distancia') | int(-1) %}
-        {% if d < 0 %}0{% else %}
-        {{ [[200 - (d - 10), 0] | max, 200] | min }}{% endif %}
+    # ── CBIF — Casa de Bombas IF (SEM SENSOR — entrada manual) ─────────────────
+    # 2 reservatórios de 40.000L cada → total 80.000L
+    # EL insere volume diariamente (~06h00) via Relatório / aba CBIF
 
     - name: "Aguada CBIF1 Volume"
       unique_id: aguada_cbif1_volume
@@ -239,10 +232,7 @@
       state_class: measurement
       icon: mdi:water
       state: >
-        {% set d = states('sensor.aguada_cbif1_distancia') | int(-1) %}
-        {% if d < 0 %}0{% else %}
-        {% set l = [[200 - (d - 10), 0] | max, 200] | min %}
-        {{ (l / 200 * 40000) | round(0) | int }}{% endif %}
+        {{ states('input_number.aguada_cbif1_volume_manual') | float(0) | round(0) | int }}
 
     - name: "Aguada CBIF1 Pct"
       unique_id: aguada_cbif1_pct
@@ -250,21 +240,7 @@
       state_class: measurement
       icon: mdi:water-percent
       state: >
-        {% set d = states('sensor.aguada_cbif1_distancia') | int(-1) %}
-        {% if d < 0 %}0{% else %}
-        {% set l = [[200 - (d - 10), 0] | max, 200] | min %}
-        {{ (l / 200 * 100) | round(1) }}{% endif %}
-
-    # ── CBIF2 — Casa de Bombas IF-2 (level_max=200, offset=10, vol_max=40000) ─
-    - name: "Aguada CBIF2 Level"
-      unique_id: aguada_cbif2_level
-      unit_of_measurement: "cm"
-      state_class: measurement
-      icon: mdi:hydraulic-oil-level
-      state: >
-        {% set d = states('sensor.aguada_cbif2_distancia') | int(-1) %}
-        {% if d < 0 %}0{% else %}
-        {{ [[200 - (d - 10), 0] | max, 200] | min }}{% endif %}
+        {{ (states('input_number.aguada_cbif1_volume_manual') | float(0) / 40000 * 100) | round(1) }}
 
     - name: "Aguada CBIF2 Volume"
       unique_id: aguada_cbif2_volume
@@ -272,10 +248,7 @@
       state_class: measurement
       icon: mdi:water
       state: >
-        {% set d = states('sensor.aguada_cbif2_distancia') | int(-1) %}
-        {% if d < 0 %}0{% else %}
-        {% set l = [[200 - (d - 10), 0] | max, 200] | min %}
-        {{ (l / 200 * 40000) | round(0) | int }}{% endif %}
+        {{ states('input_number.aguada_cbif2_volume_manual') | float(0) | round(0) | int }}
 
     - name: "Aguada CBIF2 Pct"
       unique_id: aguada_cbif2_pct
@@ -283,10 +256,7 @@
       state_class: measurement
       icon: mdi:water-percent
       state: >
-        {% set d = states('sensor.aguada_cbif2_distancia') | int(-1) %}
-        {% if d < 0 %}0{% else %}
-        {% set l = [[200 - (d - 10), 0] | max, 200] | min %}
-        {{ (l / 200 * 100) | round(1) }}{% endif %}
+        {{ (states('input_number.aguada_cbif2_volume_manual') | float(0) / 40000 * 100) | round(1) }}
 
     # ── AGREGADOS GLOBAIS ──────────────────────────────────────────────────────
 
@@ -393,15 +363,13 @@
       state_class: measurement
       icon: mdi:scale-balance
       state: >
-        {% set con   = states('sensor.aguada_con_saldo_12h')   | float(0) %}
-        {% set cav   = states('sensor.aguada_cav_saldo_12h')   | float(0) %}
-        {% set cb31  = states('sensor.aguada_cb31_saldo_12h')  | float(0) %}
-        {% set cb32  = states('sensor.aguada_cb32_saldo_12h')  | float(0) %}
-        {% set cie1  = states('sensor.aguada_cie1_saldo_12h')  | float(0) %}
-        {% set cie2  = states('sensor.aguada_cie2_saldo_12h')  | float(0) %}
-        {% set cbif1 = states('sensor.aguada_cbif1_saldo_12h') | float(0) %}
-        {% set cbif2 = states('sensor.aguada_cbif2_saldo_12h') | float(0) %}
-        {{ ((con + cav + cb31 + cb32 + cie1 + cie2 + cbif1 + cbif2) / 1000) | round(2) }}
+        {% set con  = states('sensor.aguada_con_saldo_12h')  | float(0) %}
+        {% set cav  = states('sensor.aguada_cav_saldo_12h')  | float(0) %}
+        {% set cb31 = states('sensor.aguada_cb31_saldo_12h') | float(0) %}
+        {% set cb32 = states('sensor.aguada_cb32_saldo_12h') | float(0) %}
+        {% set cie1 = states('sensor.aguada_cie1_saldo_12h') | float(0) %}
+        {% set cie2 = states('sensor.aguada_cie2_saldo_12h') | float(0) %}
+        {{ ((con + cav + cb31 + cb32 + cie1 + cie2) / 1000) | round(2) }}
 
     - name: "Aguada Saldo Total 24h"
       unique_id: aguada_saldo_total_24h
@@ -409,15 +377,13 @@
       state_class: measurement
       icon: mdi:scale-balance
       state: >
-        {% set con   = states('sensor.aguada_con_saldo_24h')   | float(0) %}
-        {% set cav   = states('sensor.aguada_cav_saldo_24h')   | float(0) %}
-        {% set cb31  = states('sensor.aguada_cb31_saldo_24h')  | float(0) %}
-        {% set cb32  = states('sensor.aguada_cb32_saldo_24h')  | float(0) %}
-        {% set cie1  = states('sensor.aguada_cie1_saldo_24h')  | float(0) %}
-        {% set cie2  = states('sensor.aguada_cie2_saldo_24h')  | float(0) %}
-        {% set cbif1 = states('sensor.aguada_cbif1_saldo_24h') | float(0) %}
-        {% set cbif2 = states('sensor.aguada_cbif2_saldo_24h') | float(0) %}
-        {{ ((con + cav + cb31 + cb32 + cie1 + cie2 + cbif1 + cbif2) / 1000) | round(2) }}
+        {% set con  = states('sensor.aguada_con_saldo_24h')  | float(0) %}
+        {% set cav  = states('sensor.aguada_cav_saldo_24h')  | float(0) %}
+        {% set cb31 = states('sensor.aguada_cb31_saldo_24h') | float(0) %}
+        {% set cb32 = states('sensor.aguada_cb32_saldo_24h') | float(0) %}
+        {% set cie1 = states('sensor.aguada_cie1_saldo_24h') | float(0) %}
+        {% set cie2 = states('sensor.aguada_cie2_saldo_24h') | float(0) %}
+        {{ ((con + cav + cb31 + cb32 + cie1 + cie2) / 1000) | round(2) }}
 
     - name: "Aguada Castelos Saldo 24h"
       unique_id: aguada_castelos_saldo_24h
@@ -514,41 +480,19 @@
         {% set vmin = states('sensor.aguada_cie2_vol_min_24h') | float(vmax) %}
         {{ [vmax - vmin, 0] | max | round(0) | int }}
 
-    - name: "Aguada CBIF1 Consumo 24h"
-      unique_id: aguada_cbif1_consumo_24h
-      unit_of_measurement: "L"
-      state_class: measurement
-      icon: mdi:water-minus
-      state: >
-        {% set vmax = states('sensor.aguada_cbif1_vol_max_24h') | float(0) %}
-        {% set vmin = states('sensor.aguada_cbif1_vol_min_24h') | float(vmax) %}
-        {{ [vmax - vmin, 0] | max | round(0) | int }}
-
-    - name: "Aguada CBIF2 Consumo 24h"
-      unique_id: aguada_cbif2_consumo_24h
-      unit_of_measurement: "L"
-      state_class: measurement
-      icon: mdi:water-minus
-      state: >
-        {% set vmax = states('sensor.aguada_cbif2_vol_max_24h') | float(0) %}
-        {% set vmin = states('sensor.aguada_cbif2_vol_min_24h') | float(vmax) %}
-        {{ [vmax - vmin, 0] | max | round(0) | int }}
-
     - name: "Aguada Consumo Total 24h"
       unique_id: aguada_consumo_total_24h
       unit_of_measurement: "m³"
       state_class: measurement
       icon: mdi:water-minus
       state: >
-        {% set con   = states('sensor.aguada_con_consumo_24h')   | float(0) %}
-        {% set cav   = states('sensor.aguada_cav_consumo_24h')   | float(0) %}
-        {% set cb31  = states('sensor.aguada_cb31_consumo_24h')  | float(0) %}
-        {% set cb32  = states('sensor.aguada_cb32_consumo_24h')  | float(0) %}
-        {% set cie1  = states('sensor.aguada_cie1_consumo_24h')  | float(0) %}
-        {% set cie2  = states('sensor.aguada_cie2_consumo_24h')  | float(0) %}
-        {% set cbif1 = states('sensor.aguada_cbif1_consumo_24h') | float(0) %}
-        {% set cbif2 = states('sensor.aguada_cbif2_consumo_24h') | float(0) %}
-        {{ ((con + cav + cb31 + cb32 + cie1 + cie2 + cbif1 + cbif2) / 1000) | round(2) }}
+        {% set con  = states('sensor.aguada_con_consumo_24h')  | float(0) %}
+        {% set cav  = states('sensor.aguada_cav_consumo_24h')  | float(0) %}
+        {% set cb31 = states('sensor.aguada_cb31_consumo_24h') | float(0) %}
+        {% set cb32 = states('sensor.aguada_cb32_consumo_24h') | float(0) %}
+        {% set cie1 = states('sensor.aguada_cie1_consumo_24h') | float(0) %}
+        {% set cie2 = states('sensor.aguada_cie2_consumo_24h') | float(0) %}
+        {{ ((con + cav + cb31 + cb32 + cie1 + cie2) / 1000) | round(2) }}
 
     # ── TAXA DE VARIAÇÃO DO VOLUME (L/h) ──────────────────────────────────────
     # Positivo = enchendo | Negativo = esvaziando
@@ -608,24 +552,6 @@
         {% set r = states('sensor.aguada_cie2_taxa_segundo') | float(0) %}
         {{ (r * 3600) | round(0) | int }}
 
-    - name: "Aguada CBIF1 Taxa Variação"
-      unique_id: aguada_cbif1_taxa_variacao
-      unit_of_measurement: "L/h"
-      state_class: measurement
-      icon: mdi:trending-down
-      state: >
-        {% set r = states('sensor.aguada_cbif1_taxa_segundo') | float(0) %}
-        {{ (r * 3600) | round(0) | int }}
-
-    - name: "Aguada CBIF2 Taxa Variação"
-      unique_id: aguada_cbif2_taxa_variacao
-      unit_of_measurement: "L/h"
-      state_class: measurement
-      icon: mdi:trending-down
-      state: >
-        {% set r = states('sensor.aguada_cbif2_taxa_segundo') | float(0) %}
-        {{ (r * 3600) | round(0) | int }}
-
     # ── MÉDIAS 7 DIAS (%) ─────────────────────────────────────────────────────
     # Refletem o comportamento operacional médio de cada reservatório
 
@@ -663,9 +589,8 @@
         {% set m2 = states('sensor.aguada_cie2_pct_media_7d') | float(0) %}
         {{ ((m1 + m2) / 2) | round(1) }}
 
-    # ── CBIF — Casa de Bombas IF (sensor físico, nó 0x3456) ────────────────────
-    # CBIF1/CBIF2 volume/pct/level calculados acima a partir dos sensores MQTT.
-    # Agregados abaixo.
+    # ── CBIF — Casa de Bombas IF (SEM SENSOR — entrada manual) ─────────────────
+    # Agregados calculados a partir de input_number manual
 
     - name: "Aguada CBIF Volume"
       unique_id: aguada_cbif_volume
@@ -673,8 +598,8 @@
       state_class: measurement
       icon: mdi:water
       state: >
-        {% set cbif1 = states('sensor.aguada_cbif1_volume') | float(0) %}
-        {% set cbif2 = states('sensor.aguada_cbif2_volume') | float(0) %}
+        {% set cbif1 = states('input_number.aguada_cbif1_volume_manual') | float(0) %}
+        {% set cbif2 = states('input_number.aguada_cbif2_volume_manual') | float(0) %}
         {{ (cbif1 + cbif2) | round(0) | int }}
 
     - name: "Aguada CBIF Pct"
@@ -683,9 +608,22 @@
       state_class: measurement
       icon: mdi:water-percent
       state: >
-        {% set cbif1 = states('sensor.aguada_cbif1_volume') | float(0) %}
-        {% set cbif2 = states('sensor.aguada_cbif2_volume') | float(0) %}
+        {% set cbif1 = states('input_number.aguada_cbif1_volume_manual') | float(0) %}
+        {% set cbif2 = states('input_number.aguada_cbif2_volume_manual') | float(0) %}
         {{ ((cbif1 + cbif2) / 80000 * 100) | round(1) }}
+
+    # Delta CBIF diário = total_hoje − total_anterior (ontem)
+    - name: "Aguada CBIF Delta"
+      unique_id: aguada_cbif_delta
+      unit_of_measurement: "L"
+      state_class: measurement
+      icon: mdi:delta
+      state: >
+        {% set cbif1 = states('input_number.aguada_cbif1_volume_manual') | float(0) %}
+        {% set cbif2 = states('input_number.aguada_cbif2_volume_manual') | float(0) %}
+        {% set ant1  = states('input_number.aguada_cbif1_volume_anterior') | float(cbif1) %}
+        {% set ant2  = states('input_number.aguada_cbif2_volume_anterior') | float(cbif2) %}
+        {{ ((cbif1 + cbif2) - (ant1 + ant2)) | round(0) | int }}
 
     # ── Hidrômetros — Delta (leitura atual − anterior) ─────────────────────────
 
@@ -810,36 +748,18 @@
         {% set rate = states('sensor.aguada_cie2_taxa_segundo') | float(0) %}
         {{ rate < -3.403 }}
 
-    - name: "Aguada CBIF1 Vazamento"
-      unique_id: aguada_cbif1_vazamento
-      icon: mdi:pipe-leak
-      device_class: moisture
-      state: >
-        {% set rate = states('sensor.aguada_cbif1_taxa_segundo') | float(0) %}
-        {{ rate < -0.556 }}
-
-    - name: "Aguada CBIF2 Vazamento"
-      unique_id: aguada_cbif2_vazamento
-      icon: mdi:pipe-leak
-      device_class: moisture
-      state: >
-        {% set rate = states('sensor.aguada_cbif2_taxa_segundo') | float(0) %}
-        {{ rate < -0.556 }}
-
     # Alarme mestre — ativo se qualquer reservatório estiver em vazamento
     - name: "Aguada Alarme Vazamento"
       unique_id: aguada_alarme_vazamento
       icon: mdi:alert
       device_class: problem
       state: >
-        {{ is_state('binary_sensor.aguada_con_vazamento',   'on')
-           or is_state('binary_sensor.aguada_cav_vazamento',   'on')
-           or is_state('binary_sensor.aguada_cb31_vazamento',  'on')
-           or is_state('binary_sensor.aguada_cb32_vazamento',  'on')
-           or is_state('binary_sensor.aguada_cie1_vazamento',  'on')
-           or is_state('binary_sensor.aguada_cie2_vazamento',  'on')
-           or is_state('binary_sensor.aguada_cbif1_vazamento', 'on')
-           or is_state('binary_sensor.aguada_cbif2_vazamento', 'on') }}
+        {{ is_state('binary_sensor.aguada_con_vazamento',  'on')
+           or is_state('binary_sensor.aguada_cav_vazamento',  'on')
+           or is_state('binary_sensor.aguada_cb31_vazamento', 'on')
+           or is_state('binary_sensor.aguada_cb32_vazamento', 'on')
+           or is_state('binary_sensor.aguada_cie1_vazamento', 'on')
+           or is_state('binary_sensor.aguada_cie2_vazamento', 'on') }}
 
     # Alarme de nível crítico master (< 10% em qualquer reservatório)
     - name: "Aguada Alarme Nível Crítico"
@@ -847,14 +767,12 @@
       icon: mdi:alert-circle
       device_class: problem
       state: >
-        {{ states('sensor.aguada_con_pct')   | float(100) < 10
-           or states('sensor.aguada_cav_pct')   | float(100) < 10
-           or states('sensor.aguada_cb31_pct')  | float(100) < 10
-           or states('sensor.aguada_cb32_pct')  | float(100) < 10
-           or states('sensor.aguada_cie1_pct')  | float(100) < 10
-           or states('sensor.aguada_cie2_pct')  | float(100) < 10
-           or states('sensor.aguada_cbif1_pct') | float(100) < 10
-           or states('sensor.aguada_cbif2_pct') | float(100) < 10 }}
+        {{ states('sensor.aguada_con_pct')  | float(100) < 10
+           or states('sensor.aguada_cav_pct')  | float(100) < 10
+           or states('sensor.aguada_cb31_pct') | float(100) < 10
+           or states('sensor.aguada_cb32_pct') | float(100) < 10
+           or states('sensor.aguada_cie1_pct') | float(100) < 10
+           or states('sensor.aguada_cie2_pct') | float(100) < 10 }}
 
     # ── Hidrômetros — Validação de leitura (atual ≥ anterior) ─────────────────
 

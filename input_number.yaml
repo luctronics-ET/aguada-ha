@@ -121,6 +121,46 @@ aguada_laudo_coliformes:
   mode: box
   unit_of_measurement: "UFC/100mL"
 
+# ── CBIF — Volumes manuais (sem sensor) ───────────────────────────────────────
+# EL insere estes valores diariamente (~06:00) durante a inspeção
+
+aguada_cbif1_volume_manual:
+  name: CBIF1 — Volume atual (L)
+  icon: mdi:water
+  min: 0
+  max: 40000
+  step: 100
+  mode: box
+  unit_of_measurement: "L"
+
+aguada_cbif2_volume_manual:
+  name: CBIF2 — Volume atual (L)
+  icon: mdi:water
+  min: 0
+  max: 40000
+  step: 100
+  mode: box
+  unit_of_measurement: "L"
+
+# Valores anteriores (armazenados pela automação ao gerar o relatório)
+aguada_cbif1_volume_anterior:
+  name: CBIF1 — Volume anterior (L)
+  icon: mdi:history
+  min: 0
+  max: 40000
+  step: 100
+  mode: box
+  unit_of_measurement: "L"
+
+aguada_cbif2_volume_anterior:
+  name: CBIF2 — Volume anterior (L)
+  icon: mdi:history
+  min: 0
+  max: 40000
+  step: 100
+  mode: box
+  unit_of_measurement: "L"
+
 # ── Relatório Diário — Volumes anteriores (armazenados ao gerar relatório) ────
 # Usados para calcular delta = hoje − ontem na tabela do relatório
 
