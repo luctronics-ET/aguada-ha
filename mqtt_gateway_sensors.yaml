@@ -28,3 +28,128 @@ sensor:
     state_topic: aguada/gateway/info
     value_template: "{{ value_json.fw_version | default('unknown') }}"
     icon: mdi:tag
+
+  # ── Sensores de nós — distância bruta (cm) ────────────────────────────────
+  # Tópico publicado pelo gateway: aguada/0x{NODE_ID}/{SENSOR_ID}/state
+  # payload JSON: { distance_cm: int (-1 = erro), rssi, vbat, seq, ts, ... }
+  # expire_after: nós enviam a cada ~120s; 600s = 5min sem dado → unavailable
+
+  - name: "Aguada CON Distancia"
+    unique_id: aguada_con_distancia
+    state_topic: "aguada/0x7758/1/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x7758/1/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CAV Distancia"
+    unique_id: aguada_cav_distancia
+    state_topic: "aguada/0xEE02/1/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0xEE02/1/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CB31 Distancia"
+    unique_id: aguada_cb31_distancia
+    state_topic: "aguada/0x2EC4/1/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x2EC4/1/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CB32 Distancia"
+    unique_id: aguada_cb32_distancia
+    state_topic: "aguada/0x2EC4/2/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x2EC4/2/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CIE1 Distancia"
+    unique_id: aguada_cie1_distancia
+    state_topic: "aguada/0x9EAC/1/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x9EAC/1/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CIE2 Distancia"
+    unique_id: aguada_cie2_distancia
+    state_topic: "aguada/0x9EAC/2/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x9EAC/2/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CBIF1 Distancia"
+    unique_id: aguada_cbif1_distancia
+    state_topic: "aguada/0x3456/1/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x3456/1/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}
+
+  - name: "Aguada CBIF2 Distancia"
+    unique_id: aguada_cbif2_distancia
+    state_topic: "aguada/0x3456/2/state"
+    value_template: "{{ value_json.distance_cm | int(-1) }}"
+    unit_of_measurement: "cm"
+    state_class: measurement
+    icon: mdi:ruler
+    expire_after: 600
+    json_attributes_topic: "aguada/0x3456/2/state"
+    json_attributes_template: >
+      {"rssi": {{ value_json.rssi | default(0) }},
+       "vbat": {{ value_json.vbat | default("null") }},
+       "seq": {{ value_json.seq | default(0) }},
+       "flags": {{ value_json.flags | default(0) }}}

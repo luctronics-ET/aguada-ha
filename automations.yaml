@@ -227,6 +227,135 @@
           Cisterna CIE2 está em {{ states('sensor.aguada_cie2_pct') }}%
           ({{ states('sensor.aguada_cie2_volume') }} L). Ação imediata necessária!
 
+# ── CBIF — Casa de Bombas IF (sensor físico, nó 0x3456) ──────────────────────
+- id: aguada_cbif1_baixo
+  alias: "Aguada: CBIF1 nível baixo (< 20%)"
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.aguada_cbif1_pct
+      below: 20
+  condition:
+    - condition: template
+      value_template: "{{ states('sensor.aguada_cbif1_pct') not in ['unknown','unavailable'] }}"
+  action:
+    - service: persistent_notification.create
+      data:
+        notification_id: aguada_cbif1_baixo
+        title: "⚠️ CBIF1 — Nível Baixo"
+        message: >
+          Reservatório CBIF1 está em {{ states('sensor.aguada_cbif1_pct') }}%
+          ({{ states('sensor.aguada_cbif1_volume') }} L).
+
+- id: aguada_cbif1_critico
+  alias: "Aguada: CBIF1 nível crítico (< 10%)"
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.aguada_cbif1_pct
+      below: 10
+  condition:
+    - condition: template
+      value_template: "{{ states('sensor.aguada_cbif1_pct') not in ['unknown','unavailable'] }}"
+  action:
+    - service: persistent_notification.create
+      data:
+        notification_id: aguada_cbif1_critico
+        title: "🚨 CBIF1 — Nível CRÍTICO"
+        message: >
+          Reservatório CBIF1 está em {{ states('sensor.aguada_cbif1_pct') }}%
+          ({{ states('sensor.aguada_cbif1_volume') }} L). Ação imediata necessária!
+
+- id: aguada_cbif2_baixo
+  alias: "Aguada: CBIF2 nível baixo (< 20%)"
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.aguada_cbif2_pct
+      below: 20
+  condition:
+    - condition: template
+      value_template: "{{ states('sensor.aguada_cbif2_pct') not in ['unknown','unavailable'] }}"
+  action:
+    - service: persistent_notification.create
+      data:
+        notification_id: aguada_cbif2_baixo
+        title: "⚠️ CBIF2 — Nível Baixo"
+        message: >
+          Reservatório CBIF2 está em {{ states('sensor.aguada_cbif2_pct') }}%
+          ({{ states('sensor.aguada_cbif2_volume') }} L).
+
+- id: aguada_cbif2_critico
+  alias: "Aguada: CBIF2 nível crítico (< 10%)"
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.aguada_cbif2_pct
+      below: 10
+  condition:
+    - condition: template
+      value_template: "{{ states('sensor.aguada_cbif2_pct') not in ['unknown','unavailable'] }}"
+  action:
+    - service: persistent_notification.create
+      data:
+        notification_id: aguada_cbif2_critico
+        title: "🚨 CBIF2 — Nível CRÍTICO"
+        message: >
+          Reservatório CBIF2 está em {{ states('sensor.aguada_cbif2_pct') }}%
+          ({{ states('sensor.aguada_cbif2_volume') }} L). Ação imediata necessária!
+
+- id: aguada_cbif1_vazamento_detectado
+  alias: "Aguada: CBIF1 vazamento detectado"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.aguada_cbif1_vazamento
+      to: "on"
+      for:
+        minutes: 10
+  action:
+    - service: persistent_notification.create
+      data:
+        notification_id: aguada_cbif1_vazamento
+        title: "🚨 CBIF1 — Possível Vazamento"
+        message: >
+          Taxa de queda: {{ states('sensor.aguada_cbif1_taxa_variacao') }} L/h.
+          Volume atual: {{ states('sensor.aguada_cbif1_volume') }} L.
+
+- id: aguada_cbif1_vazamento_resolvido
+  alias: "Aguada: CBIF1 vazamento resolvido"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.aguada_cbif1_vazamento
+      to: "off"
+  action:
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: aguada_cbif1_vazamento
+
+- id: aguada_cbif2_vazamento_detectado
+  alias: "Aguada: CBIF2 vazamento detectado"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.aguada_cbif2_vazamento
+      to: "on"
+      for:
+        minutes: 10
+  action:
+    - service: persistent_notification.create
+      data:
+        notification_id: aguada_cbif2_vazamento
+        title: "🚨 CBIF2 — Possível Vazamento"
+        message: >
+          Taxa de queda: {{ states('sensor.aguada_cbif2_taxa_variacao') }} L/h.
+          Volume atual: {{ states('sensor.aguada_cbif2_volume') }} L.
+
+- id: aguada_cbif2_vazamento_resolvido
+  alias: "Aguada: CBIF2 vazamento resolvido"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.aguada_cbif2_vazamento
+      to: "off"
+  action:
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: aguada_cbif2_vazamento
+
 # ── Gateway offline ───────────────────────────────────────────────────────────
 - id: aguada_gateway_offline
   alias: "Aguada: Gateway offline"
